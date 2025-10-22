@@ -5,28 +5,34 @@ const mobileToggle = document.getElementById('mobileToggle');
 const navMenu = document.getElementById('navMenu');
 
 // Navbar scroll effect
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 100) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-    
-    // Update active nav link based on scroll position
-    updateActiveNav();
-});
+if (navbar) {
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 100) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+
+        // Update active nav link based on scroll position
+        updateActiveNav();
+    });
+}
 
 // Mobile menu toggle
-mobileToggle.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
-    mobileToggle.classList.toggle('active');
-});
+if (mobileToggle && navMenu) {
+    mobileToggle.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+        mobileToggle.classList.toggle('active');
+    });
+}
 
 // Close mobile menu when clicking on a link
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
-        mobileToggle.classList.remove('active');
+        if (navMenu && mobileToggle) {
+            navMenu.classList.remove('active');
+            mobileToggle.classList.remove('active');
+        }
     });
 });
 
@@ -34,14 +40,14 @@ navLinks.forEach(link => {
 function updateActiveNav() {
     const sections = document.querySelectorAll('section[id]');
     const scrollY = window.pageYOffset;
-    
+
     sections.forEach(section => {
         const sectionHeight = section.offsetHeight;
         const sectionTop = section.offsetTop - 150;
         const sectionId = section.getAttribute('id');
-        
+
         if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-            navLinks.forEach(link => {
+            navLinks?.forEach(link => {
                 link.classList.remove('active');
                 if (link.getAttribute('href') === `#${sectionId}`) {
                     link.classList.add('active');
@@ -71,9 +77,8 @@ const root = document.documentElement;
 
 // Check for saved theme preference or default to dark
 const currentTheme = localStorage.getItem('theme') || 'dark';
-setTheme(currentTheme);
 
-themeToggle.addEventListener('click', () => {
+themeToggle?.addEventListener('click', () => {
     const theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     setTheme(theme);
     localStorage.setItem('theme', theme);
@@ -81,13 +86,15 @@ themeToggle.addEventListener('click', () => {
 
 function setTheme(theme) {
     root.setAttribute('data-theme', theme);
-    const icon = themeToggle.querySelector('i');
-    if (theme === 'light') {
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-    } else {
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
+    const icon = themeToggle?.querySelector('i');
+    if (icon) {
+        if (theme === 'light') {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        } else {
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+        }
     }
 }
 
@@ -437,4 +444,9 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('Portfolio initialized successfully');
     updateActiveNav();
     revealText();
+
+    // Initialize theme after DOM is ready
+    if (currentTheme) {
+        setTheme(currentTheme);
+    }
 });
